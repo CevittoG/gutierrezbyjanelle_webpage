@@ -24,6 +24,7 @@ export function GET() {
     page("/events", "Events & Corporate", "quinceañeras, showers, birthdays, graduations, corporate events"),
     page("/gallery", "Gallery", "photos of real client work"),
     page("/reviews", "Reviews", "client testimonials"),
+    page("/mail-club", "Mail Club", "monthly stationery subscription: folded cards, envelopes, gift stickers and hosting goodies"),
     page("/about", "About", `${founder.name}, founder`),
     page("/faq", "Questions, answered", "location, bilingual design, suites, process, how to order"),
     "",

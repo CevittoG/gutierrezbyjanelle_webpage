@@ -2,7 +2,8 @@ import type { Bilingual } from "../lib/i18n";
 
 const b = (en: string, es: string): Bilingual => ({ en, es });
 
-export type NavItem = { title: string; href: string; i18nKey?: string };
+/** `liveOnly`: the page exists only on the live site, so the hidden /v1–/v3 archives leave it out of their nav. */
+export type NavItem = { title: string; href: string; i18nKey?: string; liveOnly?: boolean };
 
 export type Hero = {
   headline: Bilingual;
@@ -101,6 +102,37 @@ export type InstagramConfig = {
   handle: string;
   profileUrl: string;
   posts: InstagramPost[];
+};
+
+/** One subscription tier of the Mail Club (prices mirror MailClubly). */
+export type MailClubTier = {
+  id: string;
+  name: string;
+  /** Regular monthly price, e.g. "$30". The founders discount is described, not priced. */
+  price: string;
+  summary: Bilingual;
+  includes: Bilingual[];
+  featured?: boolean;
+};
+
+/**
+ * The monthly stationery subscription, sold and billed on MailClubly.
+ * `schedule` changes every month: update `shipDate` / `joinBy` from the club page.
+ */
+export type MailClub = {
+  name: string;
+  badge: { src: string; width: number; height: number; alt: Bilingual };
+  launch: Bilingual;
+  headline: Bilingual;
+  tagline: Bilingual;
+  tiers: MailClubTier[];
+  extras: Bilingual;
+  founders: Bilingual;
+  steps: { title: Bilingual; body: Bilingual }[];
+  schedule: { shipDate: Bilingual; joinBy: Bilingual };
+  policy: Bilingual[];
+  gift: Bilingual;
+  links: { join: string; joinEs: string; gift: string; manage: string; cancellation: string };
 };
 
 export const siteConfig = {
@@ -223,6 +255,7 @@ export const siteConfig = {
     { title: "Events", href: "/events", i18nKey: "nav.events" },
     { title: "Gallery", href: "/gallery", i18nKey: "nav.gallery" },
     { title: "Reviews", href: "/reviews", i18nKey: "nav.reviews" },
+    { title: "Mail Club", href: "/mail-club", i18nKey: "nav.mailClub", liveOnly: true },
   ] satisfies NavItem[],
   investments: [
     {
@@ -647,6 +680,129 @@ export const siteConfig = {
       orientation: "portrait",
     },
   ] satisfies GalleryItem[],
+  mailClub: {
+    name: "The Gutiérrez by Janelle Mail Club",
+    badge: {
+      src: "/mail-club/launching-soon.png",
+      width: 796,
+      height: 800,
+      alt: b(
+        "Stationery Mail Club badge: launching soon, February 2027",
+        "Insignia del Stationery Mail Club: muy pronto, febrero de 2027"
+      ),
+    },
+    launch: b("Our monthly mail club launches February 1st", "Nuestro club de correo mensual comienza el 1 de febrero"),
+    headline: b("Let the Happy Mail Begin!", "¡Que empiece el correo feliz!"),
+    tagline: b(
+      "Stationery and hosting fun, tucked right into your mailbox every month.",
+      "Papelería y detalles para anfitriones, directo a tu buzón cada mes."
+    ),
+    tiers: [
+      {
+        id: "gifting-and-goodies",
+        name: "Gifting & Goodies",
+        price: "$30",
+        featured: true,
+        summary: b(
+          "Always stocked for birthdays, thank-yous and thoughtful little gifts, plus a rotating hosting or personal upgrade every month.",
+          "Siempre lista para cumpleaños, agradecimientos y pequeños regalos, más un detalle para anfitriones o personal que cambia cada mes."
+        ),
+        includes: [
+          b("2 folded cards with envelopes", "2 tarjetas dobladas con sobres"),
+          b("Gift stickers or tags", "Stickers o etiquetas para regalo"),
+          b("A rotating monthly hosting & personal upgrade", "Un detalle mensual para anfitriones o personal"),
+        ],
+      },
+      {
+        id: "gifting-girly",
+        name: "Gifting Girly",
+        price: "$18",
+        summary: b(
+          "The cards-only club: everything you need to send a little love each month.",
+          "El club solo de tarjetas: todo lo que necesitas para mandar un poco de cariño cada mes."
+        ),
+        includes: [
+          b("2 folded cards with envelopes", "2 tarjetas dobladas con sobres"),
+          b("Gift stickers or tags", "Stickers o etiquetas para regalo"),
+        ],
+      },
+    ] satisfies MailClubTier[],
+    extras: b(
+      "Think: notepads, coasters, wine tags, magnets, bookmarks and more!",
+      "Piensa en: libretas, posavasos, etiquetas para vino, imanes, separadores ¡y más!"
+    ),
+    founders: b(
+      "The first 15 subscribers get a founders discount!",
+      "¡Las primeras 15 suscripciones reciben un descuento de fundadora!"
+    ),
+    steps: [
+      {
+        title: b("Choose your tier", "Elige tu nivel"),
+        body: b(
+          "Gifting & Goodies or Gifting Girly, billed monthly or on a 3-month plan.",
+          "Gifting & Goodies o Gifting Girly, con pago mensual o un plan de 3 meses."
+        ),
+      },
+      {
+        title: b("Join before the cutoff", "Únete antes del cierre"),
+        body: b(
+          "Each month ships in one batch. Join before the cutoff date to catch the next mailing.",
+          "Cada mes se envía en un solo lote. Únete antes de la fecha de cierre para recibir el siguiente envío."
+        ),
+      },
+      {
+        title: b("Happy mail arrives", "Llega el correo feliz"),
+        body: b(
+          "Your handcrafted mail ships from the United States, straight to your mailbox.",
+          "Tu correo hecho a mano se envía desde Estados Unidos, directo a tu buzón."
+        ),
+      },
+      {
+        title: b("Stay as long as you like", "Quédate el tiempo que quieras"),
+        body: b(
+          "No minimum commitment. Cancel anytime from your Manage subscription link.",
+          "Sin compromiso mínimo. Cancela cuando quieras desde el enlace para administrar tu suscripción."
+        ),
+      },
+    ],
+    schedule: {
+      shipDate: b("January 28, 2027", "28 de enero de 2027"),
+      joinBy: b("January 14, 2027", "14 de enero de 2027"),
+    },
+    policy: [
+      b(
+        "Cancel anytime. There's no minimum commitment.",
+        "Cancela cuando quieras. No hay compromiso mínimo."
+      ),
+      b(
+        "You'll still receive any mailing you've already paid for, even if it hasn't shipped yet.",
+        "Recibirás cualquier envío que ya hayas pagado, aunque todavía no haya salido."
+      ),
+      b(
+        "After you cancel you won't be charged again. Past mailings aren't refundable.",
+        "Después de cancelar no se te volverá a cobrar. Los envíos pasados no son reembolsables."
+      ),
+      b(
+        "Something arrived damaged or never came? Reach out and I'll make it right.",
+        "¿Algo llegó dañado o nunca llegó? Escríbeme y lo resolvemos."
+      ),
+      b(
+        "You're welcome to re-subscribe anytime and join the next available mailing.",
+        "Puedes volver a suscribirte cuando quieras y unirte al siguiente envío disponible."
+      ),
+    ],
+    gift: b(
+      "Pay once for a few mailings, sent to someone you love. A gift never renews, and every email about it comes to you, so the surprise stays a surprise.",
+      "Paga una sola vez por algunos envíos para alguien que quieres. Un regalo nunca se renueva y todos los correos sobre él te llegan a ti, para que la sorpresa siga siendo sorpresa."
+    ),
+    links: {
+      join: "https://mailclubly.com/@gutierrez-by-janelle",
+      joinEs: "https://mailclubly.com/es/@gutierrez-by-janelle",
+      gift: "https://mailclubly.com/@gutierrez-by-janelle/gift",
+      manage: "https://mailclubly.com/@gutierrez-by-janelle/manage",
+      cancellation: "https://mailclubly.com/@gutierrez-by-janelle/policies/cancellation",
+    },
+  } satisfies MailClub,
   etsyStore: {
     url: "https://xgutierrezbyjanelle.etsy.com",
     name: "GutierrezByJanelle",

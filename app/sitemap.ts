@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/events",   priority: 0.85, changeFrequency: "monthly" as const },
     { path: "/gallery",  priority: 0.6, changeFrequency: "weekly"  as const },
     { path: "/reviews",  priority: 0.7, changeFrequency: "weekly"  as const },
+    { path: "/mail-club", priority: 0.7, changeFrequency: "monthly" as const },
     // Footer-only, but listed so crawlers find it without a nav link.
     { path: "/faq",      priority: 0.7, changeFrequency: "monthly" as const },
   ];
