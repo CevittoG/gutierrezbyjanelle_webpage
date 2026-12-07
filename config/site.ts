@@ -404,6 +404,36 @@ export const siteConfig = {
       role: b("Bride, 2026", "Novia, 2026"),
       originalLang: "en",
     },
+    {
+      id: "r5",
+      text: b(
+        "Janelle was wonderful to work with. She replied back quickly to any questions that I had, and altered the items a couple of times due to me being unsure at first of exactly the way I wanted my daughter’s baby shower gifts printed. Was very happy with the experience and I highly recommend.",
+        "Fue maravilloso trabajar con Janelle. Respondió rápidamente a todas mis preguntas y modificó los artículos un par de veces porque al principio no estaba segura de cómo quería exactamente que se imprimieran los regalos del baby shower de mi hija. Quedé muy feliz con la experiencia y la recomiendo ampliamente."
+      ),
+      author: "Christine T.",
+      role: b("Baby shower", "Baby shower"),
+      originalLang: "en",
+    },
+    {
+      id: "r6",
+      text: b(
+        "Perfect design, and great communication.",
+        "Diseño perfecto y excelente comunicación."
+      ),
+      author: "Megan S.",
+      role: b("Client", "Clienta"),
+      originalLang: "en",
+    },
+    {
+      id: "r7",
+      text: b(
+        "She did amazing work for my event!",
+        "¡Hizo un trabajo increíble para mi evento!"
+      ),
+      author: "Andrea S.",
+      role: b("Event", "Evento"),
+      originalLang: "en",
+    },
   ] satisfies Review[],
   galleryTags: [
     {
