@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/config/site";
+import { siteConfig, type NavItem } from "@/config/site";
 import { conceptCopy, type ConceptVersion } from "@/config/concepts";
 import { useLocale } from "@/lib/locale-context";
 import { pick, type Bilingual, type TranslationKey } from "@/lib/i18n";
@@ -30,7 +30,8 @@ export function useConceptNav(version?: ConceptVersion) {
   const pathname = usePathname();
   const current = stripConcept(pathname);
   const { t } = useLocale();
-  return siteConfig.mainNav.map((item) => ({
+  const items: NavItem[] = siteConfig.mainNav;
+  return items.filter((item) => !version || !item.liveOnly).map((item) => ({
     href: version ? conceptHref(version, item.href) : item.href,
     label: item.i18nKey ? t(item.i18nKey as TranslationKey) : item.title,
     active: current === item.href,

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/config/site";
+import { siteConfig, type NavItem } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LocaleToggle } from "@/components/locale-toggle";
@@ -15,6 +15,9 @@ import { cn } from "@/utils";
 
 // Header of the "Classic" (previous live) site, now archived at /v1. `basePath`
 // prefixes every nav link so browsing stays inside the archive.
+/** The archive only has the pages it shipped with. */
+const archiveNav = (siteConfig.mainNav as NavItem[]).filter((item) => !item.liveOnly);
+
 export function SiteHeader({ basePath = "" }: { basePath?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -40,7 +43,7 @@ export function SiteHeader({ basePath = "" }: { basePath?: string }) {
 
         <div className="hidden md:flex items-center gap-6">
           <nav className="flex items-center space-x-6 text-sm font-medium">
-            {siteConfig.mainNav.map((item) => (
+            {archiveNav.map((item) => (
               <Link
                 key={item.href}
                 href={hrefFor(item.href)}
@@ -68,7 +71,7 @@ export function SiteHeader({ basePath = "" }: { basePath?: string }) {
           </SheetTrigger>
           <SheetContent side="right">
             <nav className="flex flex-col gap-6 mt-8">
-              {siteConfig.mainNav.map((item) => (
+              {archiveNav.map((item) => (
                 <Link
                   key={item.href}
                   href={hrefFor(item.href)}

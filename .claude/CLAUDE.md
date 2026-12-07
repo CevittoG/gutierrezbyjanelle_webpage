@@ -102,13 +102,14 @@ export type GalleryItem    = { id: string; src: string; alt: string; tags?: Gall
 export const siteConfig = {
   name: "Gutiérrez by Janelle",   // brand name in prose — the single source of truth
   url: "https://www.gutierrezbyjanelle.com",
-  mainNav: NavItem[],             // Home → About → Weddings → Events → Gallery → Reviews
+  mainNav: NavItem[],             // Home → About → Weddings → Events → Gallery → Reviews → Mail Club (liveOnly)
   investments: InvestmentTier[],  // 4 tiers: diy-digital, sweet-suite, signature-suite, add-ons
   eventInvestments: InvestmentTier[], // 3 event collections
   founder: Founder,               // headshot shared by the home scroll + About page
   reviews: Review[],
   galleryTags: GalleryTagDef[],   // 9 tags: 6 with photos, 3 coming-soon (invitations, menus, place-cards)
   gallery: GalleryItem[],         // 18 photos across 7 populated tags
+  mailClub: MailClub,             // monthly subscription on MailClubly: tiers, steps, schedule, policy, links
   // ... hero, about, weddings, events, etsyStore, instagram
 };
 ```
@@ -123,6 +124,15 @@ Deliberately **not** accented, because they are real-world identifiers or someon
 the domain, the Etsy URL **and `etsyStore.name`** (mirrors the actual shop), the Zola slug, the
 Instagram handle, `contactEmail`, package/Docker identifiers, and the client testimonials in
 `reviews` (quoted verbatim).
+
+### Mail Club (`/mail-club`)
+
+Janelle's monthly stationery subscription, sold, billed and shipped through **MailClubly**
+(`siteConfig.mailClub.links`). The page explains the club and links out (no iframe: the club page
+carries her bio and Stripe checkout is unreliable in third-party frames). Spanish visitors get the
+`/es/` club page. **Update `mailClub.schedule` (ship date / join-by) each month** from the club page,
+and the tier prices if they change there. Badge: `public/mail-club/launching-soon.png`
+(transparent). The nav item is `liveOnly`, so the `/v1`–`/v3` archives leave it out.
 
 ### Email links
 
@@ -211,6 +221,7 @@ app/
     page.tsx              ← /  (Home)
     about/ weddings/ events/ gallery/ reviews/   ← one page.tsx each (SEO metadata + the component)
     faq/                  ← /faq: footer-only link (never mainNav), FAQPage JSON-LD
+    mail-club/            ← /mail-club: the Stationery Mail Club (SiteMailClub); join/gift/manage link out to MailClubly
   v1/                     ← "Classic" archive of the previous live site (noindex); SiteHeader basePath="/v1" + SiteFooter
   investment/
     page.tsx              ← redirects to /weddings#collections (back-compat only)
@@ -437,6 +448,7 @@ The live site is the former concept V1, **"Linen, Re-inked"** (promoted 2026-09)
 All public routes render with brand styling and full SEO metadata. The quote builder prices from the Sheet price book (engine v2, data model v5); see the Quote Builder section.
 
 **Complete:**
+- `/mail-club` (Stationery Mail Club, launching Feb 2027): tiers, how it works, schedule, cancellation and gift info, links to MailClubly; in mainNav, sitemap and llms.txt
 - `/faq` (footer-only) with 40–60-word answers, sitewide `ProfessionalService` + `FAQPage` JSON-LD, `/llms.txt`, named AI crawlers in robots.txt, location line in the footer
 - 7 public routes: Home, About, Weddings, Events & Corporate, Gallery, Reviews, Quote Calculator (nav order: Home → About → Weddings → Events → Gallery → Reviews; `app/sitemap.ts` mirrors it). `/investment` is a back-compat redirect to `/weddings#collections` that nothing on the site links to any more — investment pricing lives inside the Weddings and Events pages
 - Per-page SEO metadata on all routes
