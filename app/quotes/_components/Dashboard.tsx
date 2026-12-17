@@ -20,10 +20,10 @@
 // The confirm dialog carries the weight instead. Stats are a flat ledger strip,
 // deliberately not the banned SaaS stat-card grid.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, RefreshCw } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import { DuplicateQuoteButton } from "@/components/quote-app/DuplicateQuoteButton";
 import { isLinkActive, type LinkStatus } from "@/lib/quote-calc-portal";
@@ -108,8 +108,38 @@ function linkLive(r: QuoteRow): boolean {
   return isLinkActive(r) && !!r.publicToken;
 }
 
-export function Dashboard({ rows, todayISO }: { rows: QuoteRow[]; todayISO: string }) {
+// Next 14's client Router Cache replays an earlier render of this page when you
+// come back to it (nav link, back button), so a quote saved meanwhile would be
+// missing until a hard reload. The server stamps each render; if the one on screen
+// is older than this on arrival, or the tab regains focus after a while, refetch.
+const STALE_AFTER_MS = 5_000;
+
+export function Dashboard({
+  rows,
+  todayISO,
+  renderedAt,
+}: {
+  rows: QuoteRow[];
+  todayISO: string;
+  renderedAt: number;
+}) {
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const refresh = useCallback(() => startRefresh(() => router.refresh()), [router]);
+
+  // Read through a ref so the listeners below always see the latest stamp.
+  const renderedAtRef = useRef(renderedAt);
+  renderedAtRef.current = renderedAt;
+
+  useEffect(() => {
+    if (Date.now() - renderedAtRef.current > STALE_AFTER_MS) refresh();
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() - renderedAtRef.current > STALE_AFTER_MS) refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refresh]);
+
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("date");
@@ -294,6 +324,16 @@ export function Dashboard({ rows, todayISO }: { rows: QuoteRow[]; todayISO: stri
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="font-squarepeg text-3xl leading-none">All quotes</h2>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing}
+              aria-label="Refresh quotes from the sheet"
+              title={`Last loaded ${new Date(renderedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}
+              className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:text-foreground hover:bg-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            >
+              <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin motion-reduce:animate-none")} aria-hidden />
+            </button>
             <label className="relative">
               <span className="sr-only">Search quotes</span>
               <input
