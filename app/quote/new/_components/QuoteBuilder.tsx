@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Plus, Printer, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ConfigBanner, type ConfigBannerState } from "@/app/quote-calc/_components/ConfigBanner";
 import { ClientInfoSection } from "@/app/quote-calc/_components/ClientInfoSection";
 import { MobileBreakdownSheet } from "@/app/quote-calc/_components/MobileBreakdownSheet";
@@ -89,6 +90,7 @@ function day(iso: string): string {
 type PbSource = { kind: "sheet" } | { kind: "cache"; loadedAt: string } | { kind: "bundled" };
 
 export function QuoteBuilder() {
+  const router = useRouter();
   // --- Price book (cached last-good copy first, then the Sheet) ---
   const [priceBook, setPriceBook] = useState<PriceBook>(DEFAULT_PRICE_BOOK);
   const [pbSource, setPbSource] = useState<PbSource>({ kind: "bundled" });
@@ -263,6 +265,9 @@ export function QuoteBuilder() {
     setSyncStatus({ kind: "syncing" });
     const r = await pushRemoteDraft(d);
     setSyncStatus(r.ok ? { kind: "synced", at: new Date().toISOString() } : failureToStatus(r.failure));
+    // Drop Next's client Router Cache so the dashboard (and Profile Overview)
+    // re-read the Sheet instead of replaying a render from before this save.
+    if (r.ok) router.refresh();
   }
 
   function withHealth(c: DraftConfigV5): DraftConfigV5 {

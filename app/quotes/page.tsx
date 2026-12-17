@@ -72,7 +72,7 @@ export default async function QuotesDashboardPage() {
 
   return (
     <AppShell>
-      <Dashboard rows={rows} todayISO={todayISO} />
+      <Dashboard rows={rows} todayISO={todayISO} renderedAt={Date.now()} />
     </AppShell>
   );
 }
